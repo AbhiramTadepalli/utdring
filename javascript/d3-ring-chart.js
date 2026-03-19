@@ -1,6 +1,8 @@
 let mobileExists = false,
   desktopExists = false;
 
+let currentSearchTerm = "";
+
 function checkIfGraphNeeded() {
   if (window.innerWidth < 640 && !mobileExists) {
     mobileExists = true;
@@ -193,23 +195,29 @@ function makeGraph(containerId) {
   }
 
   function getNodeColor(d) {
-    const searchInput = document.getElementById("search");
-    const searchTerm = searchInput.value.toLowerCase();
-
-    if (searchTerm === "") {
+    if (currentSearchTerm === "") {
       return defaultNodeColor;
     } else {
-      return d.name.toLowerCase().includes(searchTerm) ||
-        d.year.toString().includes(searchTerm) ||
-        d.website.toLowerCase().includes(searchTerm)
+      return d.name.toLowerCase().includes(currentSearchTerm) ||
+        d.year.toString().includes(currentSearchTerm) ||
+        d.website.toLowerCase().includes(currentSearchTerm)
         ? highlighedNodeColor
         : defaultNodeColor;
     }
   }
 
-  document.getElementById("search").addEventListener("input", (e) => {
-    highlightAndZoomToNodes(e.target.value);
-  });
+  const searchInputs = document.querySelectorAll("#search, #search-mobile");
+  
+  if (!window.searchListenerAttached) {
+    searchInputs.forEach(input => {
+      input.addEventListener("input", (e) => {
+        currentSearchTerm = e.target.value.toLowerCase(); 
+        searchInputs.forEach(syncInput => syncInput.value = e.target.value); // sync both to be the same
+        highlightAndZoomToNodes(currentSearchTerm);
+      });
+    });
+    window.searchListenerAttached = true;
+  }
 
   function highlightAndZoomToNodes(searchTerm) {
     searchTerm = searchTerm.toLowerCase();
